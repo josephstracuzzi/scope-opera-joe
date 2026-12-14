@@ -1,6 +1,6 @@
 {
   "name": "scope-opera-joe",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "description": "Live video scopes for a capture card or camera: vectorscope, RGB parade, luma waveform, zebras, focus peaking and frame guides",
   "main": "main.js",
   "scripts": {
@@ -9,7 +9,7 @@
     "build:win": "electron-builder --win --x64",
     "build:mac": "electron-builder --mac",
     "build:linux": "electron-builder --linux --x64",
-    "logos": "electron tools/render-logos.js",
+    "logos": "electron tools/render-svg.js logo.svg logo.png 1894 && electron tools/make-icons.js icon.svg icon.png logo.ico",
     "screenshot": "electron tools/screenshot.js"
   },
   "author": "Joseph Stracuzzi",
