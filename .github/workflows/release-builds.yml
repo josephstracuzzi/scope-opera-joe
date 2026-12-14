@@ -22,8 +22,11 @@ env:
 
 jobs:
   mac:
-    # macos-14 runners were retired (GitHub: "configuration 'macos-14-arm64-us-default' is not supported")
-    runs-on: macos-15
+    # Intel Mac runner: GitHub's Apple Silicon runners are often too busy to pick a job up at all ("The job
+    # was not acquired by Runner of type hosted even after multiple attempts"). An Intel Mac still builds both
+    # apps; it just can't launch the Apple Silicon one, so that one is checked for its architecture instead.
+    # (macos-14 was retired; macos-15 = Apple Silicon.)
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,9 +63,15 @@ jobs:
           done
           ls -la dist/*.zip
 
-      - name: Launch the Apple Silicon app
+      - name: Check each app is built for its processor
         run: |
-          "dist/mac-arm64/Scope Opera Joe.app/Contents/MacOS/Scope Opera Joe" --user-data-dir="$RUNNER_TEMP/soj" --remote-debugging-port=9223 &
+          lipo -archs "dist/mac-arm64/Scope Opera Joe.app/Contents/MacOS/Scope Opera Joe" | grep -qx arm64
+          lipo -archs "dist/mac/Scope Opera Joe.app/Contents/MacOS/Scope Opera Joe" | grep -qx x86_64
+          echo "Apple Silicon app: arm64, Intel app: x86_64"
+
+      - name: Launch the Intel app
+        run: |
+          "dist/mac/Scope Opera Joe.app/Contents/MacOS/Scope Opera Joe" --user-data-dir="$RUNNER_TEMP/soj" --remote-debugging-port=9223 &
           pid=$!
           for i in $(seq 1 40); do
             curl -s http://127.0.0.1:9223/json > pages.json || true
